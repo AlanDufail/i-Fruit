@@ -1,8 +1,29 @@
 "use client";
 
-import { PhoneFrame } from "./components/PhoneFrame";
-import { HomeScreen } from "./components/HomeScreen";
-import { usePhoneStore } from "./store/usePhoneStore";
+import { lazy, Suspense } from "react";
+import { PhoneFrame } from "../features/phone/PhoneFrame";
+import { HomeScreen } from "@/features/phone/HomeScreen";
+import { usePhoneStore } from "@/features/phone/usePhoneStore";
+import { AppShell } from "@/shared/ui/AppShell";
+import type { AppId } from "@/types";
+
+// Lazy loading par app
+const APPS_MAP: Record<AppId, React.LazyExoticComponent<React.ComponentType>> = {
+  snapmatic: lazy(() => import("@/features/snapmatic/SnapmaticApp")),
+//  whatup: lazy(() => import("@/features/whatup/WhatUpApp")),
+//  rydeme: lazy(() => import("@/features/rydeme/RydeMeApp")),
+//  waink: lazy(() => import("@/features/waink/WainkApp")),
+//  contacts: lazy(() => import("@/features/contacts/ContactsApp")),
+//  news: lazy(() => import("@/features/news/NewsApp")),
+};
+
+function AppLoader() {
+  return (
+    <div className="h-full flex items-center justify-center">
+      <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
 
 export default function Home() {
   const { activeApp, openApp, closeApp } = usePhoneStore();
@@ -12,25 +33,15 @@ export default function Home() {
       {activeApp === null ? (
         <HomeScreen onOpenApp={openApp} />
       ) : (
-        <AppPlaceholder name={activeApp} onClose={closeApp} />
+        <AppShell name={activeApp} onClose={closeApp}>
+          <Suspense fallback={<AppLoader />}>
+            {(() => {
+              const AppComponent = APPS_MAP[activeApp];
+              return <AppComponent />;
+            })()}
+          </Suspense>
+        </AppShell>
       )}
     </PhoneFrame>
-  );
-}
-
-function AppPlaceholder({ name, onClose }: { name: string; onClose: () => void }) {
-  return (
-    <div className="h-full flex flex-col bg-zinc-950">
-      {/* Barre de retour */}
-      <button
-        onClick={onClose}
-        className="text-blue-400 text-sm px-4 py-3 flex items-center gap-1"
-      >
-        ← <span className="capitalize">{name}</span>
-      </button>
-      <div className="flex-1 flex items-center justify-center text-white/40 text-sm">
-        App {name} — à implémenter
-      </div>
-    </div>
   );
 }

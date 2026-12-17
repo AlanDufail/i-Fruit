@@ -56,3 +56,4 @@ export function HomeScreen({ onOpenApp }: { onOpenApp: (id: string) => void }) {
     </div>
   );
 }
+
