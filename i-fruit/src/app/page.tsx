@@ -10,7 +10,7 @@ import type { AppId } from "@/types";
 // Lazy loading par app
 const APPS_MAP: Record<AppId, React.LazyExoticComponent<React.ComponentType>> = {
   snapmatic: lazy(() => import("@/features/snapmatic/SnapmaticApp")),
-//  whatup: lazy(() => import("@/features/whatup/WhatUpApp")),
+  whatup: lazy(() => import("@/features/whatup/WhatUpApp")),
 //  rydeme: lazy(() => import("@/features/rydeme/RydeMeApp")),
 //  waink: lazy(() => import("@/features/waink/WainkApp")),
 //  contacts: lazy(() => import("@/features/contacts/ContactsApp")),
